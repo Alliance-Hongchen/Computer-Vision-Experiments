@@ -8,9 +8,9 @@ Four small computer vision experiments covering document scanning, face matching
 
 | Original photograph | Scan output |
 | --- | --- |
-| <img src="assets/document_input.png" width="240" alt="An oblique photograph of a handwritten sheet on a wooden table"> | <img src="assets/document_scanned.png" width="360" alt="The same handwritten sheet after perspective correction"> |
+| <img src="assets/document_input.png" width="340" alt="An oblique camera frame of a printed A4 datasheet"> | <img src="assets/document_scanned.png" width="240" alt="The datasheet after perspective correction to A4 portrait"> |
 
-[Original photograph](https://commons.wikimedia.org/wiki/File:Photograph_of_a_sheet_of_paper_from_an_oblique_angle_for_the_demonstration_of_image_processing_techniques.jpg) by Alan McCleary, via Wikimedia Commons. The input was resized and converted to PNG. The scan was cropped and perspective-corrected by the script. Both images are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The input is frame 1 of `background00/datasheet001.avi` from the [SmartDoc 2015 Challenge 1 sample dataset](https://zenodo.org/records/1230218). The footage is credited to Burie et al., [ICDAR2015 Competition on Smartphone Document Capture and OCR (SmartDoc)](https://doi.org/10.1109/ICDAR.2015.7333943). The frame was saved as PNG after trimming the surrounding background. The scanner maps the page corners to an A4 portrait rectangle. Both images are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ### Quick start
 
@@ -18,10 +18,14 @@ Run from the repository root with Python 3. A virtual environment is recommended
 
 ```sh
 python -m pip install -r requirements-scan.txt
-python document_scanning/scan_document.py -i assets/document_input.png -o outputs/document_scanned.png
+python document_scanning/scan_document.py -i assets/document_input.png -o outputs/document_scanned.png --paper a4
 ```
 
-The scanner creates the output directory if needed and saves the corrected image without opening windows. Omit `-o` to view the edges, outline, and corrected image in interactive windows.
+Use `-i` to specify the input and `-o` to save the result. These two options are enough to run the four-point perspective transform with estimated output dimensions. Omit `-o` to view the steps in interactive windows.
+
+For this A4 sample, `--paper a4` only sets the target aspect ratio. Use `--paper letter` for US Letter. With either paper size, the default is portrait and `--orientation landscape` selects landscape.
+
+Use a flat sheet with all four corners visible. Estimated dimensions may differ from the actual paper proportions.
 
 ## Experiments
 

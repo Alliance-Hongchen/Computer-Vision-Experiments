@@ -8,9 +8,9 @@
 
 | 实拍输入 | 扫描输出 |
 | --- | --- |
-| <img src="assets/document_input.png" width="240" alt="木桌上斜拍的手写纸张"> | <img src="assets/document_scanned.png" width="360" alt="对同一张手写纸张进行透视校正后的结果"> |
+| <img src="assets/document_input.png" width="340" alt="斜拍的 A4 印刷规格表"> | <img src="assets/document_scanned.png" width="240" alt="将同一张规格表校正为 A4 竖版后的结果"> |
 
-[照片原图](https://commons.wikimedia.org/wiki/File:Photograph_of_a_sheet_of_paper_from_an_oblique_angle_for_the_demonstration_of_image_processing_techniques.jpg) 由 Alan McCleary 拍摄，来自 Wikimedia Commons。输入图缩小后转存为 PNG，扫描结果由脚本裁切并校正透视。两张图片均采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。
+输入图取自 [SmartDoc 2015 Challenge 1 示例数据集](https://zenodo.org/records/1230218) 的 `background00/datasheet001.avi` 第 1 帧。拍摄数据署名为 Burie 等人，见论文 [ICDAR2015 Competition on Smartphone Document Capture and OCR (SmartDoc)](https://doi.org/10.1109/ICDAR.2015.7333943)。原始画面裁去部分周围背景后保存为 PNG。扫描脚本将纸张四角投影到 A4 竖版矩形。两张图片均采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
 
 ### 快速开始
 
@@ -18,10 +18,14 @@
 
 ```sh
 python -m pip install -r requirements-scan.txt
-python document_scanning/scan_document.py -i assets/document_input.png -o outputs/document_scanned.png
+python document_scanning/scan_document.py -i assets/document_input.png -o outputs/document_scanned.png --paper a4
 ```
 
-脚本会在需要时创建输出目录，保存校正图，全程无需打开窗口。省略 `-o` 可在交互式窗口中查看边缘、纸张轮廓和校正结果。
+用 `-i` 指定输入，用 `-o` 保存结果。仅用这两个选项即可运行四点透视变换，输出宽高由脚本估算。省略 `-o` 可在交互式窗口中查看各步骤。
+
+本示例的纸张为 A4，`--paper a4` 仅用于指定目标宽高比。美式 Letter 纸张可用 `--paper letter`。指定纸型后默认竖向，横向可用 `--orientation landscape`。
+
+请使用平整且四角均可见的纸张。估算尺寸可能与实际纸张比例不同。
 
 ## 实验索引
 

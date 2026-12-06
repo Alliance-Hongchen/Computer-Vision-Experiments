@@ -5,6 +5,9 @@ import cv2
 import numpy as np
 
 
+PAPER_SIZES = {"a4": (210, 297), "letter": (8.5, 11)}
+
+
 def resize_to_height(image, height):
     original_height, original_width = image.shape[:2]
     width = max(1, round(original_width * height / original_height))
@@ -31,20 +34,25 @@ def find_document_contour(edges):
     return None
 
 
-def four_point_transform(image, points):
+def four_point_transform(image, points, aspect_ratio=None):
     # Sort clockwise, starting with the corner nearest the top-left.
     offsets = points - points.mean(axis=0)
     angles = np.arctan2(offsets[:, 1], offsets[:, 0])
     ordered = points[np.argsort(angles)]
     ordered = np.roll(ordered, -int(np.argmin(ordered.sum(axis=1))), axis=0)
-    top_left, top_right, bottom_right, bottom_left = ordered
-
-    top_width = np.linalg.norm(top_right - top_left)
-    bottom_width = np.linalg.norm(bottom_right - bottom_left)
-    left_height = np.linalg.norm(bottom_left - top_left)
-    right_height = np.linalg.norm(bottom_right - top_right)
-    width = max(2, round(max(top_width, bottom_width)))
-    height = max(2, round(max(left_height, right_height)))
+    if aspect_ratio is None:
+        top_left, top_right, bottom_right, bottom_left = ordered
+        top_width = np.linalg.norm(top_right - top_left)
+        bottom_width = np.linalg.norm(bottom_right - bottom_left)
+        left_height = np.linalg.norm(bottom_left - top_left)
+        right_height = np.linalg.norm(bottom_right - top_right)
+        width = max(2, round(max(top_width, bottom_width)))
+        height = max(2, round(max(left_height, right_height)))
+    else:
+        # Use the captured page area as the pixel budget, independent of its target ratio.
+        area = cv2.contourArea(ordered)
+        height = max(2, round(np.sqrt(area / aspect_ratio)))
+        width = max(2, round(height * aspect_ratio))
     destination = np.array(
         [[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]],
         dtype=np.float32,
@@ -59,7 +67,25 @@ def main():
                         help="path to the image to scan")
     parser.add_argument("-o", "--output", type=Path,
                         help="save the scan to this path without opening windows")
+    parser.add_argument(
+        "--paper", choices=PAPER_SIZES,
+        help="use the A4 or US Letter aspect ratio; without this option, estimated dimensions "
+             "may not match the actual paper proportions",
+    )
+    parser.add_argument(
+        "--orientation", choices=("portrait", "landscape"),
+        help="paper orientation (requires --paper; default: portrait)",
+    )
     args = parser.parse_args()
+
+    if args.orientation is not None and args.paper is None:
+        parser.error("--orientation requires --paper")
+    aspect_ratio = None
+    if args.paper is not None:
+        paper_width, paper_height = PAPER_SIZES[args.paper]
+        if args.orientation == "landscape":
+            paper_width, paper_height = paper_height, paper_width
+        aspect_ratio = paper_width / paper_height
 
     try:
         image_bytes = np.frombuffer(args.image.read_bytes(), dtype=np.uint8)
@@ -92,7 +118,7 @@ def main():
         dtype=np.float32,
     )
     points = contour.reshape(4, 2).astype(np.float32) * scale
-    scanned = four_point_transform(original, points)
+    scanned = four_point_transform(original, points, aspect_ratio)
 
     if args.output is None:
         print("STEP 3: Apply perspective transform")
