@@ -1,0 +1,22 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local datasets and photos
+data/
+15-Scene/
+known_faces/
+unknown_faces/
+
+# Model weights and generated results
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+outputs/
+confusion_matrix.csv

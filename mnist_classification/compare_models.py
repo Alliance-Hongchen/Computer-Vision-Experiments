@@ -97,4 +97,4 @@ if __name__ == '__main__':
 
     end_time = time.time()
     total_time = end_time - start_time
-    print("程序运行时间为：{:.2f}秒".format(total_time))
+    print("Total runtime was {:.2f} seconds.".format(total_time))
